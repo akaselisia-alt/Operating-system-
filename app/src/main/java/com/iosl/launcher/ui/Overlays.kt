@@ -66,7 +66,10 @@ fun SearchOverlay(vm: LauncherViewModel, apps: Map<String, AppEntry>, onClose: (
                                 q, { q = it }, Modifier.fillMaxWidth().focusRequester(fr).semantics { contentDescription = "Search apps" },
                                 singleLine = true, textStyle = TextStyle(color = Color.White, fontSize = 17.sp), cursorBrush = SolidColor(Color.White),
                                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                                keyboardActions = KeyboardActions(onSearch = { results.firstOrNull()?.let { kb?.hide(); launch(it.pkg, Rect.Zero) } ?: if (q.isNotBlank()) vm.repo.webSearch(q) }),
+                                keyboardActions = KeyboardActions(onSearch = {
+                                    val first = results.firstOrNull()
+                                    if (first != null) { kb?.hide(); launch(first.pkg, Rect.Zero) } else if (q.isNotBlank()) vm.repo.webSearch(q)
+                                }),
                             )
                         }
                     }

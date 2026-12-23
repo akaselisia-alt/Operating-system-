@@ -36,13 +36,11 @@ class MainActivity : ComponentActivity() {
             isAppearanceLightNavigationBars = false
         }
         val f = IntentFilter().apply {
-            addAction(Intent.ACTION_SCREEN_OFF)
             addAction(Intent.ACTION_PACKAGE_ADDED); addAction(Intent.ACTION_PACKAGE_REMOVED); addAction(Intent.ACTION_PACKAGE_CHANGED)
             addDataScheme("package")
         }
         // screen-off has no data scheme, so register two receivers
         registerReceiver(receiver, IntentFilter(Intent.ACTION_SCREEN_OFF), RECEIVER_NOT_EXPORTED)
-        f.removeAction(Intent.ACTION_SCREEN_OFF)
         registerReceiver(receiver, f, RECEIVER_NOT_EXPORTED)
 
         setContent {

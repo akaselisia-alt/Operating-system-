@@ -129,7 +129,7 @@ fun ControlCenter(vm: LauncherViewModel, prefs: Prefs, setBrightness: (Float) ->
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     GlassSlider(Icons.Rounded.WbSunny, "Brightness", bright, unit, unit * 2 + 12.dp) { bright = it; setBrightness(it.coerceIn(0.02f, 1f)) }
-                    GlassSlider(Icons.AutoMirrored.Rounded.VolumeUp, "Volume", vol, unit, unit * 2 + 12.dp) { vol = it; sys.setVolume((it * sys.maxVolume()).toInt()) }
+                    GlassSlider(Icons.Rounded.VolumeUp, "Volume", vol, unit, unit * 2 + 12.dp) { vol = it; sys.setVolume((it * sys.maxVolume()).toInt()) }
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             CCTile(Icons.Rounded.DarkMode, "Dark mode", pal.dark, unit, Ios.Purple) { vm.updatePrefs { it.copy(appearance = if (pal.dark) 1 else 2) } }

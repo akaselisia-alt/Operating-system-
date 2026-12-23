@@ -205,8 +205,8 @@ fun HomeScreen(
                     if (acc > 150f && !edit && !drag.active) { acc = -100000f; openSearch() }
                 }
             }) {
-                HorizontalPager(pager, Modifier.fillMaxSize(), userScrollEnabled = !drag.active, beyondViewportPageCount = 1) { page ->
-                    val off = abs(pager.getOffsetDistanceInPages(page)).coerceIn(0f, 1f)
+                HorizontalPager(pager, Modifier.fillMaxSize(), userScrollEnabled = !drag.active, beyondBoundsPageCount = 1) { page ->
+                    val off = abs((pager.currentPage - page) + pager.currentPageOffsetFraction).coerceIn(0f, 1f)
                     Box(
                         Modifier.fillMaxSize()
                             .graphicsLayer { alpha = 1f - off * 0.5f; scaleX = 1f - off * 0.05f; scaleY = 1f - off * 0.05f }

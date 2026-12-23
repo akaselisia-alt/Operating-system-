@@ -71,9 +71,12 @@ private fun LibraryCard(title: String, list: List<AppEntry>, vm: LauncherViewMod
             GlassSurface(Modifier.fillMaxWidth(), RoundedCornerShape(32.dp), strength = 1.3f) {
                 Column(Modifier.padding(pad), verticalArrangement = Arrangement.spacedBy(gap)) {
                     val shown = if (list.size > 4) list.take(3) else list.take(4)
-                    val cells: List<@Composable () -> Unit> = shown.map { e -> { LibIcon(e, vm, icon, launch) } } +
-                        (if (list.size > 4) listOf<@Composable () -> Unit>({ MiniCluster(list.drop(3), vm, icon, more) }) else emptyList())
-                    cells.chunked(2).forEach { r -> Row(horizontalArrangement = Arrangement.spacedBy(gap)) { r.forEach { it() } } }
+                    val total = shown.size + if (list.size > 4) 1 else 0
+                    (0 until total).chunked(2).forEach { r ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                            r.forEach { idx -> if (idx < shown.size) LibIcon(shown[idx], vm, icon, launch) else MiniCluster(list.drop(3), vm, icon, more) }
+                        }
+                    }
                 }
             }
             Text(title, Modifier.padding(start = 8.dp, top = 5.dp), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Medium)

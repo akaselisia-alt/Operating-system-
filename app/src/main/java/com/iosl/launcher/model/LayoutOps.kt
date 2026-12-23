@@ -5,7 +5,7 @@ object LayoutOps {
     const val DOCK_MAX = 4
 
     /** Number of grid rows consumed by widgets on page 0. Two small widgets share one band. */
-    fun widgetRows(widgets: List<WidgetSpec>): Int = widgetGroups(widgets).sumOf { if (it.first().size == 2) 4 else 2 }
+    fun widgetRows(widgets: List<WidgetSpec>): Int = widgetGroups(widgets).map { if (it.first().size == 2) 4 else 2 }.sum()
 
     fun widgetGroups(widgets: List<WidgetSpec>): List<List<WidgetSpec>> {
         val out = mutableListOf<List<WidgetSpec>>()
