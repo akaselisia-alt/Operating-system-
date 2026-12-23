@@ -9,8 +9,10 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.Image
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -79,10 +81,17 @@ fun LauncherRoot(vm: LauncherViewModel, setBrightness: (Float) -> Unit, register
         else lockY.animateTo(-rootSize.height.toFloat(), tween(if (reduce) 1 else 320))
     }
 
+    var splash by remember { mutableStateOf(false) }
+    // The usual zoom animations are replaced by a photo splash shown while the app opens.
     fun launch(pkg: String, r: Rect) {
         search = false; folderId = null
-        if (pkg == Virtual.SETTINGS) { settings = true; return }
-        vm.launch(pkg, view, r.left.toInt(), r.top.toInt(), r.width.toInt(), r.height.toInt())
+        scope.launch {
+            splash = true
+            delay(if (reduce) 1 else 140)
+            if (pkg == Virtual.SETTINGS) settings = true else vm.launch(pkg, null, 0, 0, 0, 0)
+            delay(650)
+            splash = false
+        }
     }
 
     if (!ready) { Box(Modifier.fillMaxSize().background(Color.Black)); return }
@@ -113,9 +122,7 @@ fun LauncherRoot(vm: LauncherViewModel, setBrightness: (Float) -> Unit, register
                 onClose = { gallery = false },
             )
 
-            AnimatedVisibility(settings, enter = fadeIn(tween(200)) + scaleIn(initialScale = 0.88f), exit = fadeOut(tween(160)) + scaleOut(targetScale = 0.9f)) {
-                SettingsApp(vm, prefs, apps, layout, setBrightness) { settings = false }
-            }
+            if (settings) SettingsApp(vm, prefs, apps, layout, setBrightness) { settings = false }
 
             // pull-down areas: left/centre = Notification Centre, right = Control Centre
             if (!locked && !search && !settings && folderId == null) {
@@ -140,6 +147,9 @@ fun LauncherRoot(vm: LauncherViewModel, setBrightness: (Float) -> Unit, register
 
             if (lockY.value > -rootSize.height + 1f || locked) {
                 LockScreen(vm, prefs, wall, lockY, scope, hPx) { vm.locked.value = false }
+            }
+            AnimatedVisibility(splash, enter = fadeIn(tween(120)), exit = fadeOut(tween(260))) {
+                Image(painterResource(com.iosl.launcher.R.drawable.open_splash), "Opening app", Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             }
             DynamicIsland(vm) { if (!locked) scope.launch { nc.animateTo(1f) } }
         }
