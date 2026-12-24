@@ -3,6 +3,10 @@ package com.iosl.launcher.ui
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -83,17 +87,53 @@ fun IconLabel(text: String, modifier: Modifier = Modifier, color: Color = Color.
 }
 
 /** iOS-style switch. */
+/**
+ * Toggle in the style of the Kyant0 catalog `LiquidToggle`: a 64x28 track and a thumb that grows and turns
+ * translucent while pressed, can be dragged, and springs to its end. Drawn with plain Compose
+ * (no lens refraction or chromatic aberration).
+ */
 @Composable
 fun IosSwitch(checked: Boolean, onChange: (Boolean) -> Unit, label: String) {
-    val track by animateColorAsState(if (checked) Ios.Green else Color(0x40787880), label = "track")
-    val x by animateDpAsState(if (checked) 20.dp else 0.dp, spring(dampingRatio = 0.7f, stiffness = 600f), label = "knob")
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val dragPx = with(density) { 20.dp.toPx() }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val frac = remember { androidx.compose.animation.core.Animatable(if (checked) 1f else 0f) }
+    var pressed by remember { mutableStateOf(false) }
+    var dragged by remember { mutableStateOf(false) }
+    val press by androidx.compose.animation.core.animateFloatAsState(if (pressed) 1f else 0f, spring(dampingRatio = 0.6f, stiffness = 700f), label = "press")
+    LaunchedEffect(checked) { if (!pressed) frac.animateTo(if (checked) 1f else 0f, spring(dampingRatio = 0.7f, stiffness = 600f)) }
+    val off = Color(0x40787880)
     Box(
-        Modifier.size(51.dp, 31.dp).clip(CircleShape).background(track)
-            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClickLabel = label) { onChange(!checked) }
+        Modifier.size(64.dp, 31.dp)
             .semantics { contentDescription = label + if (checked) ", on" else ", off" }
-            .padding(2.dp),
+            .pointerInput(checked) {
+                detectTapGestures(onPress = { pressed = true; tryAwaitRelease(); pressed = false }, onTap = { onChange(!checked) })
+            }
+            .pointerInput(checked) {
+                androidx.compose.foundation.gestures.detectHorizontalDragGestures(
+                    onDragStart = { pressed = true; dragged = false },
+                    onDragEnd = {
+                        pressed = false
+                        val on = frac.value >= 0.5f
+                        scope.launch { frac.animateTo(if (on) 1f else 0f, spring(dampingRatio = 0.7f, stiffness = 600f)) }
+                        if (on != checked) onChange(on)
+                    },
+                    onDragCancel = { pressed = false; scope.launch { frac.animateTo(if (checked) 1f else 0f) } },
+                ) { c, dx -> c.consume(); scope.launch { frac.snapTo((frac.value + dx / dragPx).coerceIn(0f, 1f)) } }
+            },
+        contentAlignment = Alignment.CenterStart,
     ) {
-        Box(Modifier.offset(x).size(27.dp).shadow(3.dp, CircleShape).background(Color.White, CircleShape))
+        Box(Modifier.size(64.dp, 28.dp).clip(CircleShape).background(androidx.compose.ui.graphics.lerp(off, Ios.Green, frac.value)))
+        Box(
+            Modifier.size(40.dp, 24.dp)
+                .graphicsLayer {
+                    translationX = 2.dp.toPx() + frac.value * 20.dp.toPx()
+                    val sc = 1f + 0.22f * press; scaleX = sc; scaleY = sc
+                }
+                .shadow(3.dp, CircleShape)
+                .background(Color.White.copy(alpha = 1f - 0.35f * press), CircleShape)
+                .border(0.8.dp, Color.White.copy(alpha = 0.6f * press), CircleShape),
+        )
     }
 }
 
