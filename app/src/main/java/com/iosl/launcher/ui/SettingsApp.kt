@@ -60,7 +60,12 @@ fun SettingsApp(vm: LauncherViewModel, prefs: Prefs, apps: Map<String, AppEntry>
     Box(Modifier.fillMaxSize().background(pal.pageBg).pointerInput(Unit) { detectTapGestures { } }) {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(WindowInsets.navigationBars)) {
             Row(Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(
+                if (page == "root") LiquidButton({ onClose() }, label = "Close") { Text("Close", color = Ios.Blue, fontSize = 16.sp, fontWeight = FontWeight.Medium) } else Text(
+                    "‹ " + (if (page == "hidden") "Back" else "Settings"),
+                    Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClickLabel = "Back") { page = if (page == "hidden") "home" else "root" }.padding(horizontal = 10.dp, vertical = 8.dp),
+                    color = Ios.Blue, fontSize = 17.sp,
+                )
+                if (false) Text(
                     if (page == "root") "Close" else "‹ " + (if (page == "hidden") "Back" else "Settings"),
                     Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClickLabel = "Back") { if (page == "root") onClose() else page = if (page == "hidden") "home" else "root" }.padding(horizontal = 10.dp, vertical = 8.dp),
                     color = Ios.Blue, fontSize = 17.sp,
@@ -69,7 +74,7 @@ fun SettingsApp(vm: LauncherViewModel, prefs: Prefs, apps: Map<String, AppEntry>
                 if (page != "root") Text(title[page] ?: "", color = pal.label, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.weight(1f)); Spacer(Modifier.width(60.dp))
             }
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 40.dp)) {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 110.dp)) {
                 when (page) {
                     "root" -> {
                         Text("Settings", Modifier.padding(start = 20.dp, bottom = 10.dp), color = pal.label, fontSize = 34.sp, fontWeight = FontWeight.Bold)
@@ -240,6 +245,13 @@ fun SettingsApp(vm: LauncherViewModel, prefs: Prefs, apps: Map<String, AppEntry>
                 }
             }
         }
+
+        val tabPages = listOf("root", "display", "wallpaper", "home", "lock")
+        val tabSpecs = remember { listOf(TabSpec(Icons.Rounded.Settings, "General"), TabSpec(Icons.Rounded.WbSunny, "Display"), TabSpec(Icons.Rounded.Wallpaper, "Wallpaper"), TabSpec(Icons.Rounded.Apps, "Home"), TabSpec(Icons.Rounded.Lock, "Lock")) }
+        LiquidBottomTabs(
+            tabSpecs, selected = when (page) { "display" -> 1; "wallpaper" -> 2; "home", "hidden" -> 3; "lock" -> 4; else -> 0 }, onSelect = { page = tabPages[it] },
+            modifier = Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = 20.dp, vertical = 12.dp).fillMaxWidth(),
+        )
         if (confirmReset) Box(Modifier.fillMaxSize().background(Color.Black.copy(0.4f)).pointerInput(Unit) { detectTapGestures { confirmReset = false } }, contentAlignment = Alignment.Center) {
             Column(Modifier.width(280.dp).clip(RoundedCornerShape(26.dp)).background(pal.groupBg).padding(20.dp).pointerInput(Unit) { detectTapGestures { } }, horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("Reset Home Screen Layout?", color = pal.label, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
