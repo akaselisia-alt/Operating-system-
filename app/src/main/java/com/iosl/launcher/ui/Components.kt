@@ -3,6 +3,7 @@ package com.iosl.launcher.ui
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -110,7 +111,7 @@ fun IosSwitch(checked: Boolean, onChange: (Boolean) -> Unit, label: String) {
                 detectTapGestures(onPress = { pressed = true; tryAwaitRelease(); pressed = false }, onTap = { onChange(!checked) })
             }
             .pointerInput(checked) {
-                androidx.compose.foundation.gestures.detectHorizontalDragGestures(
+                detectHorizontalDragGestures(
                     onDragStart = { pressed = true; dragged = false },
                     onDragEnd = {
                         pressed = false
